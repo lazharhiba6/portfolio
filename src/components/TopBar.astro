@@ -1,0 +1,32 @@
+---
+import { profile } from '../data/profile';
+import { url } from '../lib/url';
+
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<header class:list={['topbar wrap', className]}>
+  <a class="topbar__name" href={url('/')}>© {profile.name}</a>
+  <p class="topbar__blurb">{profile.blurb}</p>
+</header>
+
+<style>
+  .topbar {
+    /* Sits above the hero photo on the home page. */
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding-top: 37px;
+    font-size: clamp(14px, 0.95vw, 18px);
+    line-height: 1.35;
+  }
+  .topbar__name { text-decoration: none; white-space: nowrap; }
+  .topbar__blurb { max-width: 31em; text-align: right; }
+
+  @media (max-width: 640px) {
+    .topbar__blurb { display: none; }
+  }
+</style>

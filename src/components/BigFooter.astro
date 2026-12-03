@@ -1,0 +1,77 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+
+const out = profile.contact.linkedin;
+---
+<footer class="footer">
+  <div class="footer__top wrap">
+    <p class="footer__line">always open to connecting</p>
+    <a
+      class="footer__btn"
+      href={out || '#top'}
+      {...(out ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      <Icon name={out ? 'corner-up-right' : 'arrow-up-right'} size={34} stroke={1.6} />
+      <span class="sr-only">{out ? 'Open my LinkedIn' : 'Back to top'}</span>
+    </a>
+  </div>
+  <p class="footer__name" aria-hidden="true">{profile.name}</p>
+  <p class="footer__legal wrap mono">© {new Date().getFullYear()} {profile.name}</p>
+</footer>
+
+<style>
+  .footer {
+    overflow: hidden;
+    padding-top: clamp(28px, 2.4vw, 46px);
+    /* Leaves space for the floating dock under the name. */
+    padding-bottom: 104px;
+    /* Black under light pages; one step lighter than the page in dark mode. */
+    background: var(--footer-bg);
+    color: var(--footer-fg);
+    border-top: 1px solid var(--footer-edge);
+  }
+
+  .footer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-inline: clamp(20px, 3.2vw, 61px);
+  }
+  .footer__line {
+    font-size: clamp(28px, 3.35vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+  }
+  .footer__btn {
+    flex: none;
+    width: clamp(64px, 5.8vw, 112px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    transition: transform 0.25s, background-color 0.25s, color 0.25s;
+    background: var(--footer-fg);
+    color: var(--footer-bg);
+  }
+  .footer__btn:hover {
+    transform: rotate(-12deg) scale(1.05);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .footer__name {
+    /* Sized so the name spans the full width, like the giant name in the design. */
+    font-size: clamp(48px, 17.4vw, 520px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    padding-inline: clamp(12px, 2.4vw, 46px);
+    margin-top: clamp(4px, 1vw, 16px);
+  }
+  .footer__legal { margin-top: 18px; font-size: 12px; opacity: 0.55; }
+
+  @media (prefers-reduced-motion: reduce) { .footer__btn { transition: none; } }
+</style>

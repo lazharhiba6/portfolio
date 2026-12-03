@@ -1,0 +1,38 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/portfolio.css';
+import Dock from '../components/Dock.astro';
+import ContactSection from '../components/ContactSection.astro';
+import BigFooter from '../components/BigFooter.astro';
+import ThemeScript from '../components/ThemeScript.astro';
+import { profile } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  current?: 'home' | 'experience' | 'skills' | 'writing';
+}
+const { title, description = profile.blurb, current } = Astro.props;
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · ${profile.role}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <title>{fullTitle}</title>
+    <ThemeScript />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body id="top">
+    <main>
+      <slot />
+    </main>
+    <ContactSection />
+    <BigFooter />
+    <Dock current={current} />
+  </body>
+</html>

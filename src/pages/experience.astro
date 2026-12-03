@@ -1,0 +1,40 @@
+---
+import Portfolio from '../layouts/Portfolio.astro';
+import TopBar from '../components/TopBar.astro';
+import ExperienceTile from '../components/ExperienceTile.astro';
+import { experiences } from '../data/profile';
+---
+<Portfolio title="Experience" current="experience">
+  <TopBar />
+  <section class="page wrap" aria-labelledby="page-title">
+    <h1 id="page-title" class="page__title">
+      the roles where I've trained, researched and opened doors for young people
+    </h1>
+    <div class="page__grid">
+      {experiences.map((exp) => <ExperienceTile exp={exp} detailed />)}
+    </div>
+  </section>
+</Portfolio>
+
+<style>
+  .page {
+    padding-top: clamp(56px, 5.2vw, 100px);
+    padding-bottom: clamp(40px, 4vw, 70px);
+  }
+  .page__title {
+    max-width: 19em;
+    font-size: clamp(32px, 2.5vw, 48px);
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: clamp(48px, 5.2vw, 100px);
+  }
+  .page__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(56px, 5vw, 96px) clamp(20px, 2vw, 40px);
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    .page__grid { grid-template-columns: 1fr; }
+  }
+</style>

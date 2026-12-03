@@ -1,0 +1,25 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  src: string;
+  caption?: string;
+  autoplay?: boolean;
+}
+const { src, caption, autoplay = false } = Astro.props;
+// Uploaded clips are stored as /videos/..., so they need the site prefix.
+const file = url(src);
+const type = src.endsWith('.webm') ? 'video/webm' : 'video/mp4';
+---
+<figure class="media">
+  {autoplay ? (
+    <video autoplay muted loop playsinline preload="metadata">
+      <source src={file} type={type} />
+    </video>
+  ) : (
+    <video controls playsinline preload="metadata">
+      <source src={file} type={type} />
+    </video>
+  )}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

@@ -1,0 +1,152 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import Avatar from './Avatar.astro';
+import { profile } from '../data/profile';
+import { url } from '../lib/url';
+
+type Key = 'home' | 'experience' | 'skills' | 'writing';
+interface Props {
+  current?: Key;
+  /** Where the contact button points: '#contact' on portfolio pages. */
+  contactHref?: string;
+}
+const { current, contactHref = '#contact' } = Astro.props;
+
+interface Item { key?: Key; href: string; label: string; icon: IconName; external?: boolean }
+const left: Item[] = [
+  { key: 'home', href: url('/'), label: 'Home', icon: 'home' },
+  { key: 'experience', href: url('/experience/'), label: 'Experience', icon: 'briefcase' },
+  { key: 'skills', href: url('/skills/'), label: 'Skills', icon: 'sparkles' },
+];
+const right: Item[] = [
+  { key: 'writing', href: url('/blog/'), label: 'Writing', icon: 'file' },
+  ...(profile.contact.linkedin
+    ? [{ href: profile.contact.linkedin, label: 'LinkedIn', icon: 'linkedin' as const, external: true }]
+    : []),
+  { href: contactHref, label: 'Contact', icon: 'mail' },
+];
+---
+<nav class="dock" aria-label="Main">
+  {left.map((item) => (
+    <a
+      class="dock__btn"
+      href={item.href}
+      aria-current={item.key === current ? 'page' : undefined}
+      title={item.label}
+    >
+      <Icon name={item.icon} size={22} />
+      <span class="sr-only">{item.label}</span>
+    </a>
+  ))}
+  <a class="dock__me" href={url('/#about')} title={`About ${profile.name}`}>
+    <Avatar size={50} />
+    <span class="sr-only">About {profile.name}</span>
+  </a>
+  {right.map((item) => (
+    <a
+      class="dock__btn"
+      href={item.href}
+      aria-current={item.key && item.key === current ? 'page' : undefined}
+      title={item.label}
+      {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      <Icon name={item.icon} size={22} />
+      <span class="sr-only">{item.label}</span>
+    </a>
+  ))}
+  <button type="button" class="dock__btn dock__theme" data-theme-toggle aria-pressed="false" title="Dark mode">
+    <Icon name="moon" size={22} class="i-moon" />
+    <Icon name="sun" size={22} class="i-sun" />
+    <span class="sr-only">Dark mode</span>
+  </button>
+</nav>
+
+<script>
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+
+  function apply(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#000000' : '#ffffff';
+    if (button) {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+      button.title = theme === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+  }
+
+  function saved() {
+    try { return localStorage.getItem('theme'); } catch { return null; }
+  }
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+
+  // Follow the system setting live, until the visitor picks one themselves.
+  system.addEventListener('change', (e) => {
+    if (!saved()) apply(e.matches ? 'dark' : 'light');
+  });
+</script>
+
+<style>
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 20px;
+    background: var(--dock-bg);
+    border-radius: 18px;
+    /* The faint ring keeps the dock visible on black pages. */
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+  .dock__btn,
+  .dock__me {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    flex: none;
+  }
+  .dock__btn {
+    background: var(--dock-btn);
+    color: var(--dock-fg);
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .dock__btn:hover { background: var(--dock-btn-hover); transform: translateY(-2px); }
+  .dock__btn[aria-current='page'] { background: var(--accent); color: var(--on-accent); }
+  .dock__me { transition: transform 0.2s; }
+  .dock__me:hover { transform: translateY(-2px); }
+
+  .dock__theme { border: 0; padding: 0; font: inherit; cursor: pointer; }
+  .dock__theme :global(.i-sun) { display: none; }
+  :global([data-theme='dark']) .dock__theme :global(.i-sun) { display: block; }
+  :global([data-theme='dark']) .dock__theme :global(.i-moon) { display: none; }
+
+  /* Kept here so the dock works on any page, whatever stylesheet it loads. */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (max-width: 480px) {
+    .dock { gap: 5px; padding: 8px 10px; }
+    .dock__btn, .dock__me { width: 40px; height: 40px; }
+    .dock__me :global(.avatar) { --size: 40px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock__btn, .dock__me { transition: none; }
+  }
+</style>

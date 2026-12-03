@@ -1,0 +1,86 @@
+/* Writing pages: blog list and post content. Colours and fonts come from
+   portfolio.css, which the layout loads first. */
+
+.blog {
+  padding-top: clamp(56px, 5.2vw, 100px);
+  padding-bottom: clamp(40px, 4vw, 70px);
+}
+
+/* Post body (Markdoc content from Keystatic). */
+.prose {
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--fg-soft);
+}
+.prose > * + * { margin-top: 1.1em; }
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+.prose h2 { font-size: clamp(26px, 2vw, 34px); margin-top: 2em; }
+.prose h3 { font-size: clamp(21px, 1.5vw, 26px); margin-top: 1.7em; }
+.prose h4 { font-size: 19px; margin-top: 1.5em; }
+.prose h2 + *, .prose h3 + *, .prose h4 + * { margin-top: 0.6em; }
+.prose p, .prose ul, .prose ol, .prose blockquote, .prose pre, .prose figure { margin-bottom: 0; }
+.prose a {
+  color: var(--fg);
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.prose a:hover { color: var(--accent); }
+.prose strong { font-weight: 500; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: 0.35em; }
+.prose li::marker { color: var(--accent); }
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.2em;
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+}
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+.prose code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--soft);
+  padding: 0.15em 0.4em;
+  border-radius: 6px;
+}
+.prose pre {
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 20px 22px;
+  border-radius: 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  color: var(--code-fg);
+}
+.prose pre code { background: none; padding: 0; font-size: inherit; }
+.prose img,
+.prose video { width: 100%; height: auto; border-radius: 16px; }
+.prose p:has(> img) { margin-block: 2em; }
+
+/* Video blocks inserted from Keystatic (components/Video.astro, Embed.astro). */
+.media { margin: 2em 0 0; }
+.media + * { margin-top: 2em; }
+.media figcaption {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.embed { position: relative; aspect-ratio: 16 / 9; }
+.embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 16px;
+}

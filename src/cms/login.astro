@@ -1,0 +1,151 @@
+---
+// Sign-in page for the CMS, at /cms-login. Sign out with /cms-login?logout.
+// Added by the cmsLogin() integration in astro.config.mjs (dev only).
+import { Font } from 'astro:assets';
+import '../styles/portfolio.css';
+import ThemeScript from '../components/ThemeScript.astro';
+import { profile } from '../data/profile';
+import { COOKIE, checkLogin, cookieOptions, credentials, isSignedIn, newSession } from './auth';
+
+const { url, request, cookies } = Astro;
+const configured = credentials() !== null;
+
+// Only ever send people on into the CMS, never to another site.
+const asked = url.searchParams.get('next') ?? '';
+const next = /^\/keystatic(\/|\?|$)/.test(asked) ? asked : '/keystatic';
+
+if (url.searchParams.has('logout')) {
+  cookies.delete(COOKIE, { path: '/' });
+  return Astro.redirect('/cms-login');
+}
+if (request.method === 'GET' && isSignedIn(cookies.get(COOKIE)?.value)) {
+  return Astro.redirect(next);
+}
+
+let error = '';
+let username = '';
+if (request.method === 'POST' && configured) {
+  const form = await request.formData();
+  username = String(form.get('username') ?? '');
+  if (checkLogin(username, String(form.get('password') ?? ''))) {
+    cookies.set(COOKIE, newSession(), cookieOptions(url.protocol === 'https:'));
+    return Astro.redirect(next, 303);
+  }
+  // A short pause after each wrong attempt slows down password guessing.
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  error = 'Wrong username or password.';
+  Astro.response.status = 401;
+}
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Sign in · CMS · {profile.name}</title>
+    <ThemeScript />
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body>
+    <main class="login">
+      <p class="login__kicker mono">{profile.name} · CMS</p>
+      <h1 class="login__title">Sign in</h1>
+
+      {configured ? (
+        <form class="login__form" method="post" action={`/cms-login?next=${encodeURIComponent(next)}`}>
+          <label>
+            <span>Username</span>
+            <input name="username" autocomplete="username" required autofocus value={username} />
+          </label>
+          <label>
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          {error && <p class="login__error" role="alert">{error}</p>}
+          <button type="submit">Sign in</button>
+        </form>
+      ) : (
+        <div class="login__locked">
+          <p>The CMS is locked until a username and password are set.</p>
+          <p>
+            Add <code>CMS_USERNAME</code> and <code>CMS_PASSWORD</code> to the <code>.env</code> file
+            at the root of the project, then restart <code>npm run dev</code>.
+          </p>
+        </div>
+      )}
+
+      <a class="login__back" href="/">← Back to the site</a>
+    </main>
+  </body>
+</html>
+
+<style>
+  .login {
+    min-height: 100svh;
+    max-width: 380px;
+    margin-inline: auto;
+    padding: 48px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .login__kicker { font-size: 14px; color: var(--muted); }
+  .login__title {
+    margin: 6px 0 32px;
+    font-size: var(--t-display);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .login__form { display: grid; gap: 18px; }
+  .login__form label { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+  .login__form input {
+    font: inherit;
+    font-size: 17px;
+    color: var(--fg);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .login__form input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .login__error { font-size: 15px; font-weight: 500; }
+  .login__form button {
+    margin-top: 6px;
+    font: inherit;
+    font-size: 16px;
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .login__form button:hover { background: var(--accent-hover); }
+
+  .login__locked { display: grid; gap: 12px; color: var(--fg-soft); }
+  .login__locked code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    background: var(--soft);
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+  }
+
+  .login__back {
+    margin-top: 36px;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .login__back:hover { color: var(--fg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .login__form button { transition: none; }
+  }
+</style>

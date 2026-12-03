@@ -1,0 +1,82 @@
+---
+import { profile } from '../data/profile';
+
+const { email, phone, linkedin } = profile.contact;
+const cta = email ? `mailto:${email}` : linkedin || undefined;
+const details = [
+  email && { label: 'Email', value: email, href: `mailto:${email}` },
+  phone && { label: 'Phone', value: phone, href: `tel:${phone.replace(/[^+\d]/g, '')}` },
+  linkedin && { label: 'LinkedIn', value: linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''), href: linkedin },
+].filter(Boolean) as { label: string; value: string; href: string }[];
+---
+<section id="contact" class="contact wrap" aria-labelledby="contact-title">
+  <p class="contact__kicker mono">That's all for now.</p>
+  <h2 id="contact-title" class="display">Working on something for young people?<br />Let's talk</h2>
+  <p class="contact__note">{profile.closing}</p>
+
+  <div class="contact__rule">
+    {cta && (
+      <a class="contact__cta" href={cta} {...(cta.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+        Get in touch
+      </a>
+    )}
+  </div>
+
+  {details.length > 0 && (
+    <dl class="contact__details">
+      {details.map((d) => (
+        <div>
+          <dt>{d.label}:</dt>
+          <dd><a href={d.href}>{d.value}</a></dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</section>
+
+<style>
+  .contact {
+    padding-top: clamp(64px, 6vw, 110px);
+    padding-bottom: clamp(56px, 5vw, 80px);
+  }
+  .contact__kicker { font-size: clamp(14px, 1vw, 20px); margin-bottom: 6px; }
+  .contact__note { margin-top: 20px; max-width: 34em; color: var(--muted); font-size: 17px; }
+
+  .contact__rule {
+    position: relative;
+    height: 1px;
+    background: currentColor;
+    opacity: 1;
+    margin-top: clamp(80px, 8vw, 150px);
+  }
+  .contact__cta {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(132px, 12vw, 230px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    font-size: clamp(15px, 1.05vw, 20px);
+    transition: transform 0.3s ease, background-color 0.3s;
+  }
+  .contact__cta:hover { transform: translateY(-50%) scale(1.06); background: var(--accent-hover); }
+
+  .contact__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px clamp(40px, 8vw, 150px);
+    margin: clamp(90px, 7vw, 120px) 0 0;
+  }
+  .contact__details dt { font-size: 13px; color: var(--muted); }
+  .contact__details dd { margin: 2px 0 0; font-size: clamp(16px, 1.05vw, 20px); }
+  .contact__details a { text-decoration: none; }
+  .contact__details a:hover { text-decoration: underline; }
+
+  @media (prefers-reduced-motion: reduce) { .contact__cta { transition: none; } }
+</style>

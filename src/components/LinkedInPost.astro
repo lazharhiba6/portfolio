@@ -1,0 +1,48 @@
+---
+import type { LinkedInPost } from '../data/linkedin';
+import { profile } from '../data/profile';
+
+interface Props { post: LinkedInPost; index: number }
+const { post, index } = Astro.props;
+const src = `https://www.linkedin.com/embed/feed/update/${post.urn}`;
+---
+<figure class="li-post">
+  <iframe
+    src={src}
+    width="504"
+    height={post.height}
+    loading="lazy"
+    allowfullscreen
+    title={`LinkedIn post ${index + 1} by ${profile.name}`}
+  ></iframe>
+</figure>
+
+<style>
+  .li-post {
+    break-inside: avoid;
+    max-width: 504px;
+    margin: 0 auto 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    /* LinkedIn's own embed background; the post itself can't be restyled. */
+    background: #fff;
+  }
+  .li-post iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+  /* Dark mode: a dark frame around the post and a slight dim, so the white
+     posts don't glare on the black page. */
+  :global([data-theme='dark']) .li-post {
+    /* Wider by the frame, so the post keeps its 504px and its height fits. */
+    max-width: calc(504px + 18px);
+    padding: 8px;
+    background: var(--card);
+  }
+  :global([data-theme='dark']) .li-post iframe {
+    border-radius: 10px;
+    filter: brightness(0.82);
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+// Layout for the Writing pages (blog list and posts). It reuses the portfolio
+// shell (fonts, contact section, footer, dock) and adds the reading styles.
+import Portfolio from './Portfolio.astro';
+import TopBar from '../components/TopBar.astro';
+import '../styles/global.css';
+import { profile } from '../data/profile';
+
+interface Props { title: string; description?: string }
+const { title, description = `Writing by ${profile.name}` } = Astro.props;
+---
+<Portfolio title={title} description={description} current="writing">
+  <TopBar />
+  <slot />
+</Portfolio>

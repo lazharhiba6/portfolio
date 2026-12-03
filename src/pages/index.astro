@@ -1,0 +1,228 @@
+---
+import { Image } from 'astro:assets';
+import Portfolio from '../layouts/Portfolio.astro';
+import TopBar from '../components/TopBar.astro';
+import ExperienceTile from '../components/ExperienceTile.astro';
+import Icon from '../components/Icon.astro';
+import { profile, heroPhoto, experiences } from '../data/profile';
+import { url } from '../lib/url';
+
+const featured = experiences.filter((e) => e.featured);
+const marquee = profile.marquee.join(' · ') + ' · ';
+---
+<Portfolio current="home">
+  <section class="hero" aria-labelledby="hero-title">
+    {heroPhoto && (
+      <>
+        <Image
+          class="hero__photo"
+          src={heroPhoto}
+          alt={`${profile.name} smiling on the phone, wearing a Model UN co-chair badge`}
+          widths={[960, 1440, 1920, 2400]}
+          sizes="100vw"
+          quality={88}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <div class="hero__shade" aria-hidden="true"></div>
+      </>
+    )}
+    <TopBar />
+    <a class="hero__arrow" href={url('/experience/')}>
+      <Icon name="arrow-up-right" size={30} stroke={1.4} />
+      <span class="sr-only">See my experience</span>
+    </a>
+    <h1 id="hero-title" class="sr-only">{profile.name}, {profile.role}</h1>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>{marquee}</span><span>{marquee}</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="intro wrap">
+    <p class="intro__lead">{profile.intro}</p>
+    <div class="intro__aside">
+      <p>{profile.introAside}</p>
+      <a class="intro__more" href={url('/experience/')}>
+        More about me
+        <span class="intro__more-icon arrow-icon"><Icon name="arrow-up-right" size={14} stroke={2} /></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="works wrap" aria-labelledby="works-title">
+    <div class="works__head">
+      <h2 id="works-title" class="display">Selected Experience</h2>
+      <p class="works__blurb">
+        A few of the roles where I've trained, researched and opened doors for young people, from Ifrane to Paris.
+      </p>
+    </div>
+    <div class="works__grid">
+      {featured.map((exp) => <ExperienceTile exp={exp} />)}
+    </div>
+    <div class="works__more">
+      <a class="pill" href={url('/experience/')}>Explore more</a>
+    </div>
+  </section>
+</Portfolio>
+
+<style>
+  .hero {
+    position: relative;
+    height: clamp(560px, 100svh, 1000px);
+    overflow: hidden;
+    color: #fff;
+    /* Studio-grey backdrop, as in the Figma hero. */
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 30%, #d2d2d2 0%, transparent 70%),
+      linear-gradient(180deg, #b4b4b4 0%, #8e8e8e 100%);
+  }
+  :global([data-theme='dark']) .hero {
+    background:
+      radial-gradient(ellipse 60% 70% at 50% 30%, #3a3a3a 0%, transparent 70%),
+      linear-gradient(180deg, #262626 0%, #0e0e0e 100%);
+  }
+
+  /* Full-bleed black-and-white photo, as in the Figma hero. */
+  .hero__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Keeps her face in frame when the screen is narrow or short. */
+    object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.05);
+  }
+  /* Darkens the top and bottom so the white name bar and headline stay
+     readable, with extra shade at the top right where the blurb sits over
+     the bright windows. Tuned so the top text keeps 4.5:1 contrast. */
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 100% 0%, rgb(0 0 0 / 0.45), transparent),
+      linear-gradient(
+        180deg,
+        rgb(0 0 0 / 0.6) 0%,
+        rgb(0 0 0 / 0.05) 32%,
+        rgb(0 0 0 / 0.05) 45%,
+        rgb(0 0 0 / 0.5) 100%
+      );
+  }
+
+  .hero__arrow {
+    position: absolute;
+    left: 66%;
+    top: 40%;
+    width: clamp(64px, 5.7vw, 110px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1.5px solid rgb(255 255 255 / 0.85);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    /* Tinted glass so it stays visible over the bright windows. */
+    background: rgb(0 0 0 / 0.18);
+    backdrop-filter: blur(6px);
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.25s;
+  }
+  .hero__arrow:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    transform: rotate(45deg);
+  }
+
+  .marquee {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(96px, 13%, 150px);
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 70s linear infinite;
+  }
+  .marquee__track span {
+    font-size: clamp(88px, 15.6vw, 300px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    white-space: pre;
+    padding-right: 0.25em;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
+  .intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px 80px;
+    padding-top: clamp(56px, 5.2vw, 100px);
+  }
+  .intro__lead {
+    max-width: 24em;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+  }
+  .intro__aside {
+    max-width: 380px;
+    display: grid;
+    justify-items: end;
+    gap: 18px;
+    text-align: right;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .intro__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--fg);
+    font-size: 18px;
+    text-decoration: none;
+  }
+  .intro__more-icon { width: 24px; height: 24px; }
+  .intro__more:hover .intro__more-icon { transform: rotate(45deg); }
+
+  .works { padding-top: clamp(64px, 5.2vw, 100px); padding-bottom: clamp(40px, 4vw, 70px); }
+  .works__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px 60px;
+    margin-bottom: clamp(36px, 3vw, 56px);
+  }
+  .works__blurb {
+    max-width: 22em;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.45;
+  }
+  .works__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 4vw, 72px) clamp(20px, 2vw, 40px);
+  }
+  .works__more { display: flex; justify-content: center; margin-top: clamp(40px, 3.4vw, 64px); }
+
+  @media (max-width: 860px) {
+    .intro, .works__head { flex-direction: column; align-items: flex-start; }
+    .intro__aside { justify-items: start; text-align: left; }
+    .works__grid { grid-template-columns: 1fr; }
+    .hero__arrow { left: auto; right: var(--pad); top: 30%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track { animation: none; }
+    .hero__arrow { transition: none; }
+  }
+</style>

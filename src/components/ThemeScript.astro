@@ -1,0 +1,14 @@
+<!-- Picks the theme before the page paints, so there is no white flash:
+     the visitor's saved choice, otherwise their system setting. -->
+<script is:inline>
+  (() => {
+    let theme;
+    try { theme = localStorage.getItem('theme'); } catch {}
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.dataset.theme = theme;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#000000' : '#ffffff';
+  })();
+</script>
