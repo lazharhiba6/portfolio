@@ -1,6 +1,7 @@
 # Hiba Lazhar · Portfolio (Astro + Keystatic)
 
-Hosted free on Vercel (the address is in the Vercel dashboard).
+Live site: https://hiba-lazhar.vercel.app (hosted free on Vercel)
+CMS: https://hiba-lazhar.vercel.app/keystatic (sign in with GitHub)
 
 ```bash
 npm install
