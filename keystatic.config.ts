@@ -1,11 +1,20 @@
 import { config, collection, fields } from '@keystatic/core';
 import { block } from '@keystatic/core/content-components';
 
+// Where the CMS saves:
+// - On the live site (Vercel): straight to the GitHub repository, after
+//   signing in with GitHub. Each save is a commit, and Vercel then rebuilds
+//   the site. Pull before editing files on your computer.
+// - On this computer (`npm run dev`): to the files on disk. Commit and push
+//   to publish. Set PUBLIC_CMS_STORAGE=github to use GitHub here too (needed
+//   once, to create the GitHub App the live CMS signs in with).
+const useGitHub = import.meta.env.PROD || import.meta.env.PUBLIC_CMS_STORAGE === 'github';
+
 export default config({
-  // "local" = edit files on disk while `npm run dev` runs.
-  // Switch to { kind: 'github', repo: 'you/blog' } later to edit online.
-  storage: { kind: 'local' },
-  ui: { brand: { name: 'My Blog' } },
+  storage: useGitHub
+    ? { kind: 'github', repo: 'lazharhiba6/portfolio' }
+    : { kind: 'local' },
+  ui: { brand: { name: 'Hiba Lazhar' } },
   collections: {
     posts: collection({
       label: 'Posts',

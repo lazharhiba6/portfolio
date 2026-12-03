@@ -3,13 +3,12 @@ import { defineConfig, fontProviders } from 'astro/config';
 import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
 import keystatic from '@keystatic/astro';
+import vercel from '@astrojs/vercel';
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Keystatic's admin UI (/keystatic) needs a server, so it is only enabled
-// while running `npm run dev`. Production builds stay 100% static.
 const isDev = process.argv.includes('dev');
 
 /**
@@ -53,9 +52,10 @@ function keepPostBodyImages() {
 }
 
 /**
- * Puts a username and password in front of the Keystatic CMS: a sign-in page
- * at /cms-login, and middleware that sends anyone not signed in there.
- * The credentials live in .env (CMS_USERNAME, CMS_PASSWORD). See src/cms/.
+ * Puts a username and password in front of the Keystatic CMS on this computer
+ * (`npm run dev`): a sign-in page at /cms-login, and middleware that sends
+ * anyone not signed in there. The credentials live in .env (CMS_USERNAME,
+ * CMS_PASSWORD). See src/cms/. The live site uses GitHub sign-in instead.
  * @returns {import('astro').AstroIntegration}
  */
 function cmsLogin() {
@@ -71,19 +71,21 @@ function cmsLogin() {
 }
 
 export default defineConfig({
-  // Published free on GitHub Pages at https://lazharhiba6.github.io/portfolio/
-  // (built and deployed by .github/workflows/deploy.yml on every push to main).
-  // The /portfolio prefix only applies to the published build, so the dev
-  // server and the CMS stay at http://localhost:4321/.
-  // With a custom domain later: set `site` to it and remove `base`.
-  site: 'https://lazharhiba6.github.io',
-  base: isDev ? undefined : '/portfolio',
+  // Hosted free on Vercel (Hobby plan), which rebuilds the site on every push
+  // to main. Pages are still built as static files; only the CMS (/keystatic)
+  // runs as a small server function. Vercel provides the site's address.
+  site: process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined,
+  adapter: vercel(),
   integrations: [
     react(),
     markdoc(),
     keepPostBodyImages(),
-    // The CMS and its sign-in only exist in `npm run dev`.
-    ...(isDev ? [keystatic(), cmsLogin()] : []),
+    // The CMS runs on the live site too (signing in with GitHub there).
+    keystatic(),
+    // The username/password sign-in is only for the CMS on this computer.
+    ...(isDev ? [cmsLogin()] : []),
   ],
   // Fonts from the Figma template, downloaded at build time and self-hosted.
   fonts: [

@@ -3,6 +3,9 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -12,6 +15,7 @@
   "dependencies": {
     "@astrojs/markdoc": "^2.1.6",
     "@astrojs/react": "^7.1.9",
+    "@astrojs/vercel": "^12.0.0",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
     "astro": "^7.4.14",
